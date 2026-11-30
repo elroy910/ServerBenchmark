@@ -6,7 +6,7 @@
 
 - **Published release:** [v0.1.2](https://github.com/elroy910/ServerBenchmark/releases/tag/v0.1.2), released 29 October 2026 with all 13 assets; [Latest release](https://github.com/elroy910/ServerBenchmark/releases/latest).
 - **Released source:** [`ba58e37`](https://github.com/elroy910/ServerBenchmark/commit/ba58e3753553f57b94e360c204a3f6f4ff800aa8) on `main`.
-- **Completed locally:** PR 2 — allocation/topology discovery and CPU selection, on `codex/pr2-allocation-planning`. Application source version is **0.1.3, unreleased**; this branch has not been merged or pushed.
+- **Implemented and pushed:** PR 2 — allocation/topology discovery and CPU selection, on [`codex/pr2-allocation-planning`](https://github.com/elroy910/ServerBenchmark/tree/codex/pr2-allocation-planning), implementation commit [`b418a18`](https://github.com/elroy910/ServerBenchmark/commit/b418a18). Application source version is **0.1.3, unreleased**; this branch has not been merged into `main`.
 - **Released milestones:** PR 0 and PR 1. These are roadmap milestone names; GitHub pull-request numbers may differ.
 - **Next numbered milestone:** PR 3 — isolated v2 engine and authoritative worker/window accounting, after reviewing/integrating PR 2.
 - **Separate pending request:** compact progress by default, detailed live statistics with `--verbose`.
@@ -21,7 +21,7 @@
 | PR 0 | Document dispatch, preview contracts, fingerprints and v1 regression protection | Yes | Yes | v0.1.2 |
 | PR 1 | Fresh-process repeats, result bundles, cohorts and optional conditional intervals | Yes | Yes | v0.1.2 |
 | CLI follow-up | Compact progress; `--verbose` selects detailed live stats | No — planned | No | — |
-| PR 2 | Allocation/topology discovery, physical-first CPU selection, explicit limit availability | Yes — local feature branch | No | — |
+| PR 2 | Allocation/topology discovery, physical-first CPU selection, explicit limit availability | Yes — pushed feature branch | No | — |
 | PR 3 | Separate v2 engine and authoritative worker/window accounting | No — planned | No | — |
 | PR 4 | Scaling study | No — planned | No | — |
 | PR 5 | Scoped contention telemetry and evidence | No — planned | No | — |
@@ -69,7 +69,7 @@ V2 benchmark documents are readable groundwork; there is no executing v2 engine 
 3. Compare the checkout with GitHub when needed (`git fetch origin --tags`), and check [Latest release](https://github.com/elroy910/ServerBenchmark/releases/latest). Fetching does not merge changes or update the executable.
 4. Read the next milestone's section in the [backlog](docs/plans/implementation-backlog.md), then start a feature branch.
 
-Example handover prompt: “Read STATUS.md, review the local PR-2 branch, then implement PR 3 from the backlog on a feature branch. Preserve the v1 contract and keep v2 unscored. Leave publishing to me.”
+Example handover prompt: “Read STATUS.md, review the PR-2 feature branch, then implement PR 3 from the backlog on a feature branch. Preserve the v1 contract and keep v2 unscored. Leave publishing to me.”
 
 ## Keeping this page current
 

@@ -214,6 +214,20 @@ Survey runs full benchmarks at absolute monotonic start slots with random schedu
 
 ## More CLI examples
 
+PR 2 adds an allocation inspector in **0.1.3 source (unreleased)**:
+
+```bash
+./serverbench info --profile v2-preview
+./serverbench info --profile v2-preview --json > allocation.json
+./serverbench info --profile v2-preview --probe-affinity
+```
+
+It shows exact visible quota bounds, explicit limit availability, guest/process
+scope and the future physical-core-first CPU plan. This does not run a v2
+benchmark; the default v1 engine stays unchanged. These options require a build
+of the feature branch. See the [allocation preview guide](docs/allocation-preview.md)
+for building, interpreting unknowns and the remaining lab checks.
+
 ```bash
 ./serverbench info --json
 ./serverbench validate --expected-sha256 TRUSTED_EXECUTABLE_SHA256

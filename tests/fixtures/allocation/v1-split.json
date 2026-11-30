@@ -1,0 +1,18 @@
+{
+  "proc/self/cgroup": "2:cpu,cpuacct:/tenant/job\n3:cpuset:/tenant/job\n4:memory:/tenant/job\n",
+  "proc/self/mountinfo": "30 20 0:28 / /sys/fs/cgroup/cpu rw - cgroup cgroup rw,cpu,cpuacct\n31 20 0:29 / /sys/fs/cgroup/cpuset rw - cgroup cgroup rw,cpuset\n32 20 0:30 / /sys/fs/cgroup/memory rw - cgroup cgroup rw,memory\n",
+  "proc/cpuinfo": "processor : 0\nprocessor : 1\nprocessor : 2\nprocessor : 3\n",
+  "sys/devices/system/cpu/online": "0-3",
+  "sys/fs/cgroup/cpu/tenant/job/cpu.cfs_quota_us": "-1",
+  "sys/fs/cgroup/cpu/tenant/job/cpu.cfs_period_us": "100000",
+  "sys/fs/cgroup/cpu/tenant/cpu.cfs_quota_us": "50000",
+  "sys/fs/cgroup/cpu/tenant/cpu.cfs_period_us": "100000",
+  "sys/fs/cgroup/cpu/cpu.cfs_quota_us": "-1",
+  "sys/fs/cgroup/cpu/cpu.cfs_period_us": "100000",
+  "sys/fs/cgroup/cpuset/tenant/job/cpuset.cpus": "",
+  "sys/fs/cgroup/cpuset/tenant/cpuset.cpus": "1-3",
+  "sys/fs/cgroup/cpuset/cpuset.cpus": "0-3",
+  "sys/fs/cgroup/memory/tenant/job/memory.limit_in_bytes": "9223372036854771712",
+  "sys/fs/cgroup/memory/tenant/memory.limit_in_bytes": "2147483648",
+  "sys/fs/cgroup/memory/memory.limit_in_bytes": "9223372036854771712"
+}

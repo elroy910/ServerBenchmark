@@ -2,6 +2,8 @@
 
 This is the full design appendix for [benchmark-improvements.md](benchmark-improvements.md), not a measured result. PR 0 implements read-only benchmark contracts; PR 1 adds [repeat series](../repeated-runs.md). See the implemented guides and JSON Schemas for their concrete scope. Study, richer telemetry and report payloads below remain future work.
 
+PR 2 adds an [allocation planning diagnostic](../allocation-preview.md) in unreleased app 0.1.3. It is emitted by `info`, outside the stored benchmark envelope, and bridges to the unchanged preview allocation contract. A new timed engine and expanded benchmark payload still belong to PR 3.
+
 ## Format envelope
 
 New documents use the following common contract. The existing schema1 result remains accepted without any migration or rewrite.

@@ -1,5 +1,6 @@
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
+pub mod allocation;
 pub mod documents;
 pub mod series;
 pub mod v2;

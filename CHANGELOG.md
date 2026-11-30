@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.3 — Unreleased
+
+- Add PR-2 read-only allocation planning with `info --profile v2-preview`, JSON and an optional disposable-thread affinity probe.
+- Separate visible CPU masks, exact scoped CPU quotas, capacity and planned workers; distinguish unavailable/unreadable/malformed limits from confirmed visible unlimited limits.
+- Add reciprocal topology validation, deterministic physical-core-first SMT placement, cache/capacity context and allocation-change signatures for the future v2 engine.
+- Keep CPU v1 execution, results, scoring and historical repeat cohorts unchanged. No v2 CPU Index or timed engine is introduced.
+
 ## 0.1.2
 
 - Add sequential fresh-process repeats, atomic series manifests, interruption handling and original child results.

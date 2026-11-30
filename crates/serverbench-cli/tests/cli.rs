@@ -34,6 +34,60 @@ fn info_is_machine_readable_and_anonymous() {
     assert!(v.get("hostname").is_none());
     assert!(v.get("machine_id").is_none());
 }
+#[cfg(target_os = "linux")]
+#[test]
+fn allocation_preview_is_explicit_unscored_and_separate_from_v1() {
+    let output = cli()
+        .args([
+            "info",
+            "--profile",
+            "v2-preview",
+            "--json",
+            "--probe-affinity",
+        ])
+        .output()
+        .unwrap();
+    assert!(output.status.success(), "{:?}", output.stderr);
+    let plan: serverbench_core::allocation::AllocationPlan =
+        serde_json::from_slice(&output.stdout).unwrap();
+    assert_eq!(plan.profile, "v2-preview");
+    assert!(plan.worker_count > 0);
+    assert!(plan
+        .selected_cpu_ids
+        .iter()
+        .all(|id| plan.allowed_ids.contains(id)));
+    assert_eq!(plan.actual_worker_cpu_ids, None);
+    let text = cli()
+        .args(["info", "--profile", "v2-preview"])
+        .output()
+        .unwrap();
+    assert!(text.status.success());
+    let text = String::from_utf8(text.stdout).unwrap();
+    assert!(text.contains("planning only; no v2 benchmark or CPU Index"));
+    assert!(text.contains("host-side VM"));
+    assert!(!text.contains("Some("));
+    let quiet = cli()
+        .args(["--quiet", "info", "--profile", "v2-preview", "--json"])
+        .output()
+        .unwrap();
+    assert!(quiet.status.success());
+    assert!(quiet.stdout.is_empty());
+    let original = cli()
+        .args(["info", "--profile", "v1", "--json"])
+        .output()
+        .unwrap();
+    assert!(original.status.success());
+    let original: serde_json::Value = serde_json::from_slice(&original.stdout).unwrap();
+    assert!(original.get("cpu").is_some());
+    assert!(original.get("protocol").is_none());
+    for args in [
+        vec!["info", "--probe-affinity"],
+        vec!["info", "--profile", "v2"],
+        vec!["benchmark", "--profile", "v2-preview"],
+    ] {
+        assert_eq!(cli().args(args).output().unwrap().status.code(), Some(2));
+    }
+}
 #[test]
 fn missing_result_fails() {
     assert_eq!(

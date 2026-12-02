@@ -138,3 +138,24 @@ fn conditional_comparison_on_single_runs_reports_insufficient_repeats() {
     assert!(text.contains("insufficient_repeats"));
     assert!(text.contains("cannot verify these assumptions"));
 }
+
+#[test]
+fn preview_arguments_reject_unsupported_series_and_out_of_contract_durations() {
+    for args in [
+        vec!["benchmark", "--profile", "v2-preview", "--repeat", "2"],
+        vec!["benchmark", "--profile", "v2-preview", "--sustained", "25h"],
+        vec!["benchmark", "--profile", "v2-preview", "--sustained", "1s"],
+        vec!["benchmark", "--profile", "unknown"],
+    ] {
+        let output = cli().args(&args).output().unwrap();
+        assert_eq!(output.status.code(), Some(2), "{args:?}");
+    }
+    if cfg!(debug_assertions) {
+        let output = cli()
+            .args(["benchmark", "--profile", "v2-preview", "--quick"])
+            .output()
+            .unwrap();
+        assert_eq!(output.status.code(), Some(2));
+        assert!(String::from_utf8_lossy(&output.stderr).contains("pinned generic release build"));
+    }
+}

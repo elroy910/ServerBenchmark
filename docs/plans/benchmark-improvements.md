@@ -1,6 +1,6 @@
 # ServerBench benchmark improvements: research and implementation design
 
-**Status (30 November 2026):** PRs 0 and 1 are released. PR 2 is implemented locally for unreleased app 0.1.3; see [allocation preview](../allocation-preview.md). PRs 3–9 and compact progress remain planned. See [Project status](../../STATUS.md), [implemented contracts](../result-contracts.md) and the [repeat guide](../repeated-runs.md).
+**Status (2 December 2026):** PRs 0 and 1 are released. PR 2 is implemented on its pushed feature branch; see [allocation preview](../allocation-preview.md). PR 3 adds the local [execution preview](../v2-preview.md) for unreleased app 0.1.4; native ARM64 smoke evidence remains a gate before wider preview use. PRs 4–9 and compact progress remain planned. See [Project status](../../STATUS.md), [implemented contracts](../result-contracts.md) and the [repeat guide](../repeated-runs.md).
 **Prepared:** 29 October 2026.  
 **Audited baseline:** app 0.1.1, Git commit `2b78150c50762ed32edda40e693af8749196e539`, CPU contract `cpu-v1-experimental-1`.
 

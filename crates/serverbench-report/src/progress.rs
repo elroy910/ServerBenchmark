@@ -58,7 +58,14 @@ impl ProgressOutput {
         }
     }
     pub fn handle(&self, event: ProgressEvent<'_>) {
-        let Some(sender) = &self.sender else { return };
+        let _ = self.try_handle(event);
+    }
+    /// False means an enabled update could not be queued. Policy-suppressed
+    /// output is intentional, not a dropped observer update.
+    pub fn try_handle(&self, event: ProgressEvent<'_>) -> bool {
+        let Some(sender) = &self.sender else {
+            return true;
+        };
         let event = match event {
             ProgressEvent::Message(message) => OwnedEvent::Message(message.into()),
             ProgressEvent::Sample {
@@ -70,10 +77,10 @@ impl ProgressOutput {
                 duration_seconds,
                 sample: Box::new(sample.clone()),
             },
-            ProgressEvent::Sample { .. } => return,
+            ProgressEvent::Sample { .. } => return true,
         };
         // Drop stale updates if output cannot keep up; never block measurement.
-        let _ = sender.try_send(event);
+        sender.try_send(event).is_ok()
     }
     pub fn finish(&mut self) {
         self.sender.take();
@@ -180,6 +187,19 @@ impl<W: Write> ProgressReporter<W> {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn queue_rejections_are_countable_but_suppressed_output_is_not_dropped() {
+        use super::*;
+        let (sender, _receiver) = std::sync::mpsc::sync_channel(0);
+        let reporter = ProgressOutput {
+            sender: Some(sender),
+            worker: None,
+            live: true,
+        };
+        assert!(!reporter.try_handle(ProgressEvent::Message("synthetic full queue")));
+        let quiet = ProgressOutput::new(false, false);
+        assert!(quiet.try_handle(ProgressEvent::Message("intentionally quiet")));
+    }
     use super::*;
     fn sample() -> Sample {
         Sample {

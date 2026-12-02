@@ -1,6 +1,6 @@
 # Result contracts and document reader
 
-PR 0 adds read-only benchmark contracts and regression protection. PR 1 adds [repeat series](repeated-runs.md) and conditional analysis in application 0.1.2. A single `benchmark` still executes CPU v1 and writes its original schema 1 JSON. V2 execution/calibration, scaling/latency studies and HTML export remain planned.
+PR 0 adds read-only benchmark contracts and regression protection. PR 1 adds [repeat series](repeated-runs.md) and conditional analysis in application 0.1.2. A default `benchmark` still executes CPU v1 and writes its original schema 1 JSON. PR 3 adds the opt-in [v2 execution preview](v2-preview.md) in unreleased application 0.1.4. V2 calibration, scaling/latency studies and HTML export remain planned.
 
 PR 2 adds an independent [allocation planning diagnostic](allocation-preview.md) in unreleased application 0.1.3. Its `allocation-plan-v1` JSON is `info` output, not a stored benchmark/series document and not an input to scoring or comparison. Existing stored schemas, preview identities and historical v1 cohort keys remain unchanged.
 
@@ -27,7 +27,7 @@ Core `decode_document` handles structural dispatch; the report reader additional
 | Unknown schema, kind, contract, protocol, score model or build policy | Explicit `unsupported_*` reason; no fallback |
 | Missing schema, null discriminator, duplicate JSON keys, invalid known payload | Validation error |
 
-The supported preview identifiers are `cpu-v2-preview-1`, benchmark schema 2 and `cpu-v2-preview/core-v1`. A schema 2 benchmark must explicitly contain `score_model_id: null`, `score_status: "uncalibrated"` and `scores: null`, including a fully completed preview. An unknown score model is unsupported; a non-null score in the known uncalibrated protocol is invalid.
+The supported preview identifiers are `cpu-v2-preview-1`, benchmark schema 2 and the historical `cpu-v2-preview/core-v1` or executing `cpu-v2-preview/core-v2` protocol. Core-v2 requires algorithm version 2 and per-phase execution evidence; its [separate schema](../schemas/benchmark-engine-v2.schema.json) preserves the old schema. A schema 2 benchmark must explicitly contain `score_model_id: null`, `score_status: "uncalibrated"` and `scores: null`, including a fully completed preview. An unknown score model is unsupported; a non-null score in the known uncalibrated protocol is invalid.
 
 Preview structs reject unknown fields. Legacy structs retain their historical field/default behavior, including missing memory and temperature observations. Future fields require an intentional reader/contract update.
 

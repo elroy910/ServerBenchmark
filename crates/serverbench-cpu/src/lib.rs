@@ -1,3 +1,4 @@
+pub mod v2;
 pub mod workloads;
 use serverbench_core::{statistics, Error, Measurement, Result, Sample};
 use serverbench_metrics::Sampler;

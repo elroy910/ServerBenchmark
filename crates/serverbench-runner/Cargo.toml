@@ -9,8 +9,14 @@ serverbench-core = { path = "../serverbench-core" }
 serverbench-report = { path = "../serverbench-report" }
 serverbench-analysis = { path = "../serverbench-analysis" }
 serverbench-survey = { path = "../serverbench-survey" }
+serverbench-cpu = { path = "../serverbench-cpu" }
+serverbench-system = { path = "../serverbench-system" }
+serverbench-metrics = { path = "../serverbench-metrics" }
 serde_json.workspace = true
 libc.workspace = true
+
+[build-dependencies]
+sha2.workspace = true
 
 [dev-dependencies]
 serverbench-score = { path = "../serverbench-score" }

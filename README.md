@@ -12,7 +12,7 @@ ServerBench is a standalone Rust CPU benchmark for dedicated servers, VMs and sh
 
 **Linux x86_64 & ARM64 · No root · No runtime dependencies · Offline benchmarks · Local JSON results**
 
-> **Experimental CPU standard.** Application **0.1.2** uses CPU schema **1**, contract `cpu-v1-experimental-1`. The reference is fixed but not yet empirically calibrated or frozen as a public benchmark standard. Scores describe these workloads, not every application.
+> **Experimental CPU standard.** Published application **0.1.2** uses CPU schema **1**, contract `cpu-v1-experimental-1`. Source **0.1.4 (unreleased)** adds an opt-in unscored v2 preview; v1 stays the default. The reference is fixed but not yet empirically calibrated or frozen as a public benchmark standard. Scores describe these workloads, not every application.
 
 ## Install on Ubuntu or another Linux server
 
@@ -74,7 +74,7 @@ chmod +x serverbench
 
 Downloads become available after the first GitHub Release finishes publishing. A 404 before then means there is no published binary yet. See [publishing the first release](docs/publishing.md).
 
-For repeatable comparisons, use the same tagged release on every server: replace `/releases/latest/download/` with `/releases/download/v0.1.1/`. Release archives and checksums are also available on the [Releases page](https://github.com/elroy910/ServerBenchmark/releases).
+For repeatable comparisons, use the same tagged release on every server: replace `/releases/latest/download/` with `/releases/download/v0.1.2/`. Release archives and checksums are also available on the [Releases page](https://github.com/elroy910/ServerBenchmark/releases).
 
 ### 3. Benchmark the server
 
@@ -214,7 +214,21 @@ Survey runs full benchmarks at absolute monotonic start slots with random schedu
 
 ## More CLI examples
 
-PR 2 adds an allocation inspector in **0.1.3 source (unreleased)**:
+PR 3 adds an opt-in **unscored v2 engine in 0.1.4 source (unreleased)**:
+
+```bash
+cargo build --release --locked -p serverbench-cli
+./target/release/serverbench benchmark --profile v2-preview --quick \
+  --label "Server A preview" --output results/server-a-preview.json
+```
+
+It records worker-owned throughput windows/tails, verified CPU placement and
+partial results on interruption. It has no CPU Index; v1 remains the default.
+Use the pinned generic release build, and read the [v2 preview guide](docs/v2-preview.md)
+for limits, copying/reading results and the native validation gate. The published
+0.1.2 download does not contain these options.
+
+PR 2 added an allocation inspector in **0.1.3 source (unreleased)**, also included in the PR-3 branch:
 
 ```bash
 ./serverbench info --profile v2-preview
@@ -276,17 +290,17 @@ Static musl builds use Rust's bundled linker. GNU ARM64 cross-builds need `aarch
 
 The workspace separates CLI, core models, system detection, CPU workloads, runtime metrics, scoring, reporting and survey orchestration. See [Contributing](CONTRIBUTING.md), [Changelog](CHANGELOG.md) and [Publishing](docs/publishing.md).
 
-PR 0 adds [validated document contracts and regression fixtures](docs/result-contracts.md). The schema 2 preview is read-only groundwork; `benchmark` continues to use the existing v1 engine and scores.
+PR 0 adds [validated document contracts and regression fixtures](docs/result-contracts.md). Historical schema 2 core-v1 remains readable. PR 3 adds the separate opt-in [core-v2 execution preview](docs/v2-preview.md); default `benchmark` continues to use the existing v1 engine and scores.
 
-Planned benchmark work is documented in the [research and implementation design](docs/plans/benchmark-improvements.md), [ordered PR backlog](docs/plans/implementation-backlog.md) and [proposed data contracts](docs/plans/result-formats.md). Beyond PR 0 these describe future work; the documented release commands above remain the currently supported interface.
+Benchmark work and its delivery state are documented in the [project status](STATUS.md), [research design](docs/plans/benchmark-improvements.md), [ordered backlog](docs/plans/implementation-backlog.md) and [proposed data contracts](docs/plans/result-formats.md). Later milestones remain explicitly planned; source features and published binaries are tracked separately.
 
 ## Publish a GitHub release
 
-Push the source to `https://github.com/elroy910/ServerBenchmark.git`, then push a matching version tag:
+After reviewing/integrating the source and verifying native smoke evidence, push it to `https://github.com/elroy910/ServerBenchmark.git`, then push a matching version tag. The current source version is 0.1.4; it has not been published:
 
 ```bash
-git tag -a v0.1.2 -m "ServerBench 0.1.2"
-git push origin v0.1.2
+git tag -a v0.1.4 -m "ServerBench 0.1.4"
+git push origin v0.1.4
 ```
 
 GitHub Actions checks the version, runs quality/smoke tests, builds four Linux targets, verifies checksums and publishes the complete release. `wget` links become live when that workflow finishes. See [the publishing guide](docs/publishing.md) for first-time Git setup and later versions.

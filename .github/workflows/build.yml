@@ -57,3 +57,33 @@ jobs:
             dist/*.tar.gz
             dist/*.sha256
             dist/serverbench-linux-*
+  native-preview:
+    name: Native preview smoke (${{ matrix.arch }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            arch: x86_64
+          - runner: ubuntu-24.04-arm
+            arch: aarch64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install pinned Rust
+        run: rustup toolchain install 1.85.1 --profile minimal
+      - name: Test worker accounting and lifecycle on native architecture
+        run: cargo test --locked -p serverbench-cpu
+      - name: Build pinned generic release
+        run: cargo build --release --locked -p serverbench-cli
+      - name: Quiet completion and cancellation smoke (functional only)
+        run: python3 scripts/preview-smoke.py target/release/serverbench results/ci-preview
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: preview-smoke-${{ matrix.arch }}
+          path: results/ci-preview/
+          if-no-files-found: ignore

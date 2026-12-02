@@ -1,4 +1,4 @@
-//! Read-only preview contracts. No v2 benchmark engine or scoring is implemented.
+//! Versioned unscored preview contracts, including the historical reader format.
 use crate::{
     documents::{Capability, DocumentType, ReasonCode, Validity},
     Error, Result,
@@ -11,6 +11,9 @@ use std::{
 
 pub const PREVIEW_CONTRACT: &str = "cpu-v2-preview-1";
 pub const CORE_PROTOCOL: &str = "cpu-v2-preview/core-v1";
+pub const ENGINE_PROTOCOL: &str = "cpu-v2-preview/core-v2";
+pub const PREPARED_WORKING_SET_BYTES: u64 = 8 * 1024 * 1024;
+pub const PREPARED_DATA_INPUT_BYTES: u64 = 16945;
 pub const GENERIC_BUILD_POLICY: &str = "rust-1.85.1-generic-v1";
 
 /// Exact, canonical JSON decimal string; rejects floats, signs, overflow and leading zeros.
@@ -228,11 +231,18 @@ impl WorkloadIdentity {
         let (unit, units) = crate::workload_contract(&self.workload_id)
             .ok_or_else(|| Error::new(4, "unknown preview workload"))?;
         ensure(
-            self.algorithm_version == 1 && self.units_per_batch.0 == units && self.unit == unit,
+            [1, 2].contains(&self.algorithm_version)
+                && self.units_per_batch.0 == units
+                && self.unit == unit,
             "workload identity/units disagree",
         )?;
         ensure(
-            self.verification_policy == "in-batch-known-answer-v1"
+            self.verification_policy
+                == if self.algorithm_version == 1 {
+                    "in-batch-known-answer-v1"
+                } else {
+                    "prepared-known-answer-v1"
+                }
                 && self.isa_backend == "portable-software-v1",
             "unknown verification or ISA policy",
         )?;
@@ -261,6 +271,14 @@ impl WorkloadIdentity {
             self.working_set_bytes.0 >= self.input_bytes.0,
             "working set smaller than input",
         )?;
+        if self.algorithm_version == 2 {
+            ensure(
+                self.working_set_bytes.0 == PREPARED_WORKING_SET_BYTES
+                    && (self.workload_id != "data"
+                        || self.input_bytes.0 == PREPARED_DATA_INPUT_BYTES),
+                "prepared workload resource identity mismatch",
+            )?;
+        }
         Ok(())
     }
 }
@@ -301,12 +319,17 @@ pub struct ExecutionProtocol {
 impl ExecutionProtocol {
     pub fn validate(&self) -> Result<()> {
         ensure(
-            self.protocol_id == CORE_PROTOCOL,
+            [CORE_PROTOCOL, ENGINE_PROTOCOL].contains(&self.protocol_id.as_str()),
             "unknown execution protocol",
         )?;
         ensure(
             self.timer_policy == "monotonic-completion-v1"
-                && self.window_policy == "worker-completion-1s-v1"
+                && self.window_policy
+                    == if self.protocol_id == CORE_PROTOCOL {
+                        "worker-completion-1s-v1"
+                    } else {
+                        "worker-completion-1s-v2"
+                    }
                 && self.placement_policy == "physical-first-v1"
                 && self.instrumentation_mode == "throughput"
                 && self.telemetry_policy == "standard-v1",
@@ -343,8 +366,26 @@ pub struct WorkerResult {
     pub completed_batches: Counter,
     pub completed_units: Counter,
     pub cpu_time_ns: Option<Counter>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cpu_time_state: Option<CpuTimeState>,
     pub start_offset_ns: Counter,
     pub finish_offset_ns: Counter,
+}
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum CpuTimeState {
+    Available,
+    Unavailable,
+    ExceedsWallInterval,
+}
+impl CpuTimeState {
+    pub fn classify(cpu_ns: Option<u64>, wall_ns: u64) -> Self {
+        match cpu_ns {
+            None => Self::Unavailable,
+            Some(cpu) if cpu > wall_ns => Self::ExceedsWallInterval,
+            Some(_) => Self::Available,
+        }
+    }
 }
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -363,6 +404,10 @@ pub struct ResourceSample {
     pub cpu_utilization_percent: Option<f64>,
     pub steal_percent: Option<f64>,
     pub counters: BTreeMap<String, Counter>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub temperature_celsius: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub frequency_mhz: Option<f64>,
 }
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -382,6 +427,25 @@ pub struct Phase {
     pub throughput_windows: Vec<ThroughputWindow>,
     pub tail_units: Vec<Counter>,
     pub resource_samples: Vec<ResourceSample>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub execution: Option<PhaseExecution>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PhaseExecution {
+    pub allocation_before_sha256: String,
+    pub allocation_after_sha256: Option<String>,
+    pub pinned_cpu_ids: Vec<u32>,
+    pub window_coverage_ns: Counter,
+    pub resource_coverage_ns: Counter,
+    pub collection_wall_ns: Counter,
+    pub observer_cpu_time_ns: Option<Counter>,
+    pub timer_resolution_ns: Counter,
+    pub timer_probe_ns: Counter,
+    pub timer_probe_reads: u32,
+    pub resource_plan_bytes: Counter,
+    pub dropped_progress_updates: Counter,
 }
 impl Phase {
     pub fn validate(
@@ -391,6 +455,62 @@ impl Phase {
     ) -> Result<()> {
         token(&self.phase_id)?;
         self.workload.validate()?;
+        ensure(
+            self.workload.algorithm_version
+                == if protocol.protocol_id == CORE_PROTOCOL {
+                    1
+                } else {
+                    2
+                },
+            "workload version disagrees with protocol",
+        )?;
+        if protocol.protocol_id == CORE_PROTOCOL {
+            ensure(
+                self.execution.is_none(),
+                "historical preview cannot contain engine evidence",
+            )?;
+        } else {
+            let evidence = self
+                .execution
+                .as_ref()
+                .ok_or_else(|| Error::new(4, "missing engine execution evidence"))?;
+            hash(&evidence.allocation_before_sha256)?;
+            if let Some(after) = &evidence.allocation_after_sha256 {
+                hash(after)?;
+            }
+            ensure(
+                evidence.pinned_cpu_ids
+                    == self.workers.iter().map(|w| w.cpu_id).collect::<Vec<_>>(),
+                "pin evidence disagrees with workers",
+            )?;
+            ensure(
+                evidence.window_coverage_ns.0
+                    == self.throughput_windows.len() as u64 * 1_000_000_000
+                    && evidence.resource_coverage_ns <= self.elapsed_ns
+                    && evidence.timer_resolution_ns.0 > 0
+                    && evidence.timer_probe_reads >= 2
+                    && evidence.resource_plan_bytes.0 > 0,
+                "invalid execution coverage/timer/resource evidence",
+            )?;
+            ensure(
+                Some(&evidence.allocation_before_sha256)
+                    == evidence.allocation_after_sha256.as_ref()
+                    || (self.status == Validity::Invalid
+                        && self.reason_codes.contains(&ReasonCode::AllocationChanged)),
+                "changed allocation declared valid",
+            )?;
+            let coverage = self
+                .resource_samples
+                .iter()
+                .filter(|s| s.scope == crate::documents::MetricScope::AllowedCpuSet)
+                .try_fold(0u64, |sum, s| {
+                    add(sum, s.end_ns.0.saturating_sub(s.start_ns.0))
+                })?;
+            ensure(
+                coverage == evidence.resource_coverage_ns.0,
+                "resource coverage disagrees with intervals",
+            )?;
+        }
         ensure(
             self.nominal_duration_ns.0 > 0
                 && self.nominal_duration_ns.0 <= 86_400_000_000_000
@@ -445,11 +565,23 @@ impl Phase {
                 w.start_offset_ns <= w.finish_offset_ns && w.finish_offset_ns <= self.elapsed_ns,
                 "worker timing outside phase",
             )?;
-            ensure(
-                w.status != Validity::Unavailable
-                    && w.cpu_time_ns.is_none_or(|v| v <= self.elapsed_ns),
-                "invalid worker status or CPU time",
-            )?;
+            ensure(w.status != Validity::Unavailable, "invalid worker status")?;
+            if protocol.protocol_id == CORE_PROTOCOL {
+                ensure(
+                    w.cpu_time_state.is_none()
+                        && w.cpu_time_ns.is_none_or(|v| v <= self.elapsed_ns),
+                    "invalid worker status or CPU time",
+                )?;
+            } else {
+                ensure(
+                    w.cpu_time_state
+                        == Some(CpuTimeState::classify(
+                            w.cpu_time_ns.map(|n| n.0),
+                            w.finish_offset_ns.0 - w.start_offset_ns.0,
+                        )),
+                    "worker CPU-time availability disagrees with raw clock observation",
+                )?;
+            }
             ensure(
                 w.completed_batches
                     .0
@@ -540,6 +672,19 @@ impl Phase {
         }
         let mut previous = BTreeMap::new();
         for sample in &self.resource_samples {
+            if protocol.protocol_id == CORE_PROTOCOL {
+                ensure(
+                    sample.temperature_celsius.is_none() && sample.frequency_mhz.is_none(),
+                    "historical preview has foreign telemetry",
+                )?;
+            }
+            ensure(
+                sample
+                    .temperature_celsius
+                    .is_none_or(|v| v.is_finite() && (-273.15..=1000.).contains(&v))
+                    && sample.frequency_mhz.is_none_or(|v| v.is_finite() && v > 0.),
+                "invalid resource sensor value",
+            )?;
             sample.scope.validate()?;
             if let crate::documents::MetricScope::Worker { ordinal } = sample.scope {
                 ensure(
@@ -708,6 +853,30 @@ impl Document {
                 self.status != Validity::Unavailable && !self.reason_codes.is_empty(),
                 "invalid document status/reasons",
             )?;
+        }
+        if self.protocol_id == ENGINE_PROTOCOL {
+            for phase in self
+                .payload
+                .phases
+                .iter()
+                .take(self.payload.phases.len().saturating_sub(1))
+            {
+                ensure(
+                    phase.status == Validity::Valid,
+                    "executing preview continued after an unsuccessful phase",
+                )?;
+            }
+            if self
+                .payload
+                .phases
+                .iter()
+                .any(|phase| phase.status == Validity::Invalid)
+            {
+                ensure(
+                    self.status == Validity::Invalid,
+                    "invalid phase requires invalid document status",
+                )?;
+            }
         }
         Ok(())
     }

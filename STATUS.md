@@ -7,7 +7,7 @@
 - **Published release:** [v0.1.2](https://github.com/elroy910/ServerBenchmark/releases/tag/v0.1.2), released 29 October 2026 with all 13 assets; [Latest release](https://github.com/elroy910/ServerBenchmark/releases/latest).
 - **Released source:** [`ba58e37`](https://github.com/elroy910/ServerBenchmark/commit/ba58e3753553f57b94e360c204a3f6f4ff800aa8) on `main`.
 - **Implemented and pushed:** PR 2 — allocation/topology discovery and CPU selection, on [`codex/pr2-allocation-planning`](https://github.com/elroy910/ServerBenchmark/tree/codex/pr2-allocation-planning), implementation commit [`b418a18`](https://github.com/elroy910/ServerBenchmark/commit/b418a18). Application source version is **0.1.3, unreleased**; this branch has not been merged into `main`.
-- **PR-3 local source:** `codex/pr3-v2-engine`, based on the PR-2 branch, adds the opt-in executing v2 preview for **0.1.4, unreleased**. It has not been pushed or merged. Native ARM64 execution evidence remains pending before wider preview use.
+- **PR-3 feature source:** [`codex/pr3-v2-engine`](https://github.com/elroy910/ServerBenchmark/tree/codex/pr3-v2-engine), based on the PR-2 branch, adds the opt-in executing v2 preview for **0.1.4, unreleased**, implementation commit [`a75ef35`](https://github.com/elroy910/ServerBenchmark/commit/a75ef35). It has not been merged into `main`. Native ARM64 execution evidence remains pending before wider preview use.
 - **Released milestones:** PR 0 and PR 1. These are roadmap milestone names; GitHub pull-request numbers may differ.
 - **Next work:** review/integrate PR 2 and PR 3, verify native smoke CI including ARM64, then PR 4 — scaling study.
 - **Separate pending request:** compact progress by default, detailed live statistics with `--verbose`.
@@ -23,7 +23,7 @@
 | PR 1 | Fresh-process repeats, result bundles, cohorts and optional conditional intervals | Yes | Yes | v0.1.2 |
 | CLI follow-up | Compact progress; `--verbose` selects detailed live stats | No — planned | No | — |
 | PR 2 | Allocation/topology discovery, physical-first CPU selection, explicit limit availability | Yes — pushed feature branch | No | — |
-| PR 3 | Separate v2 engine and authoritative worker/window accounting | Local implementation; native ARM64 evidence pending | No | — |
+| PR 3 | Separate v2 engine and authoritative worker/window accounting | Yes — feature branch; native ARM64 evidence pending | No | — |
 | PR 4 | Scaling study | No — planned | No | — |
 | PR 5 | Scoped contention telemetry and evidence | No — planned | No | — |
 | PR 6 | Degradation analysis, comparison model and offline HTML reports | No — planned | No | — |
@@ -51,7 +51,7 @@ For local PR 3: **111 Rust tests**, formatting, Clippy (`-D warnings`), historic
 
 A pinned generic release build completed a quiet 60-second-nominal preview on two allowed WSL x86_64 CPUs, then handled SIGINT in a second run with prior phases and partial work readable by the Rust reader. Functional evidence is retained locally in ignored `results/pr3-native-linux-smoke/`; it is not calibration or an overhead baseline. Raw worker CPU-time readings above their wall interval were observed and are preserved with `exceeds_wall_interval` state; they are not utilization. Earlier failed checkpoints remain under ignored results directories. The Windows-mounted-drive smoke hit its 150-second harness timeout; the native Linux filesystem run passed. Use Linux result storage in WSL.
 
-The new CI matrix is configured to perform these functional checks on native x86_64 and ARM64, but it has not run for the unpushed PR-3 branch. Verify ARM64 evidence before wider preview use. Controlled observer-cost, quota and multi-machine calibration remain outstanding.
+The new CI matrix is configured to perform these functional checks on native x86_64 and ARM64. Its execution results have not yet been verified for PR 3; verify ARM64 evidence before wider preview use. Controlled observer-cost, quota and multi-machine calibration remain outstanding.
 
 For local PR 2: **92 Rust tests**, formatting, Clippy (`-D warnings`), existing JSON Schema checks and release-script checks passed in WSL/on the local checkout. Synthetic proc/sys fixtures and runtime CLI/affinity checks cover T09–T11, including exact rational boundaries above 2^53, SMT2/SMT4 and sparse/restricted masks, v1/v2/hybrid cgroups, namespace/availability distinctions, conservative topology fallback and phase-allocation signature APIs. V1 golden-score/reference and floor-policy regressions passed. CLI tests exercised real plan JSON, plain-text/quiet output, profile argument rejection and per-selected-CPU thread pinning. This is functional evidence, not calibration or an actual v2 throughput run.
 

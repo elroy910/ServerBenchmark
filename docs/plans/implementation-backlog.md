@@ -2,7 +2,7 @@
 
 For the current delivery/release snapshot and where to resume, read [Project status](../../STATUS.md). This document supplies the detailed tasks and acceptance criteria.
 
-**Sequenced delivery plan.** Based on app 0.1.1 at `2b78150c50762ed32edda40e693af8749196e539`. PRs 0 and 1 are implemented; see [implemented contracts](../result-contracts.md) and [repeat runs](../repeated-runs.md). PRs 2–9 and the compact-progress follow-up remain planned. Future CLI options below must be introduced in their own PRs.
+**Sequenced delivery plan.** Based on app 0.1.1 at `2b78150c50762ed32edda40e693af8749196e539`. PRs 0 and 1 are released; see [implemented contracts](../result-contracts.md) and [repeat runs](../repeated-runs.md). PR 2 is implemented locally for unreleased app 0.1.3; see [allocation preview](../allocation-preview.md). PRs 3–9 and the compact-progress follow-up remain planned. Future CLI options below must be introduced in their own PRs.
 
 ## Delivery rules
 
@@ -84,6 +84,8 @@ Tasks:
 **Validation:** T05–T08. Verify default estimated full-repeat runtime: 3×495s +2×60s =1605s (26m45s), plus initialization.
 
 ## PR 2 — Allocation/topology discovery and CPU selection
+
+**Implemented locally for app 0.1.3 (unreleased):** separate core allocation models; controller-specific, scoped read-only cgroup discovery; exact rational limits/worker ceilings; reciprocal topology validation and physical-first placement with ascending fallback; cache/capacity context; versioned allocation signatures/change detection; and `info --profile v2-preview [--json] [--probe-affinity]`. The signature API is ready for future preview repeats and phase checks; historical v1 cohort identity is unchanged. The v1 engine/JSON/scorer and existing preview result schema remain unchanged. There is still no executing v2 engine or v2 CPU Index. See the [usage and validation guide](../allocation-preview.md).
 
 **Depends on:** PR0. **Goal:** a testable v2 execution plan, without yet changing the legacy runner.
 
@@ -234,7 +236,7 @@ Tasks:
 
 ## Acceptance matrix
 
-T01–T04 are covered by PR 0's regression suite. PR 1 adds automated T05–T08 lifecycle/statistics/cohort coverage and a local release smoke check. T09–T30 remain future tests/experiments; local functional checks are not calibration evidence.
+T01–T04 are covered by PR 0's regression suite. PR 1 adds automated T05–T08 lifecycle/statistics/cohort coverage and a local release smoke check. PR 2 adds synthetic T09–T10 and runtime thread-placement T11 coverage. T12–T30 remain future tests/experiments. Controlled quota/native heterogeneous and ARM hardware checks remain external lab work; local functional checks are not calibration evidence.
 
 | ID | Test or experiment | Expected evidence |
 |---|---|---|

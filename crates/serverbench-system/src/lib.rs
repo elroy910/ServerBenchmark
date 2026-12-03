@@ -1,4 +1,7 @@
 use serverbench_core::{CpuInfo, Error, Result, SystemInfo};
+pub mod allocation;
+pub mod cache;
+pub mod topology;
 use std::{
     collections::BTreeSet,
     fs,

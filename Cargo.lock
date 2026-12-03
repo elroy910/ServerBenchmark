@@ -261,7 +261,7 @@ dependencies = [
 
 [[package]]
 name = "serverbench-analysis"
-version = "0.1.2"
+version = "0.1.3"
 dependencies = [
  "serde",
  "serde_json",
@@ -271,7 +271,7 @@ dependencies = [
 
 [[package]]
 name = "serverbench-cli"
-version = "0.1.2"
+version = "0.1.3"
 dependencies = [
  "clap",
  "serde_json",
@@ -285,7 +285,7 @@ dependencies = [
 
 [[package]]
 name = "serverbench-core"
-version = "0.1.2"
+version = "0.1.3"
 dependencies = [
  "serde",
  "serde_json",
@@ -294,7 +294,7 @@ dependencies = [
 
 [[package]]
 name = "serverbench-cpu"
-version = "0.1.2"
+version = "0.1.3"
 dependencies = [
  "miniz_oxide",
  "serde",
@@ -307,7 +307,7 @@ dependencies = [
 
 [[package]]
 name = "serverbench-metrics"
-version = "0.1.2"
+version = "0.1.3"
 dependencies = [
  "serverbench-core",
  "serverbench-system",
@@ -315,7 +315,7 @@ dependencies = [
 
 [[package]]
 name = "serverbench-report"
-version = "0.1.2"
+version = "0.1.3"
 dependencies = [
  "serde",
  "serde_json",
@@ -327,7 +327,7 @@ dependencies = [
 
 [[package]]
 name = "serverbench-runner"
-version = "0.1.2"
+version = "0.1.3"
 dependencies = [
  "libc",
  "serde_json",
@@ -340,7 +340,7 @@ dependencies = [
 
 [[package]]
 name = "serverbench-score"
-version = "0.1.2"
+version = "0.1.3"
 dependencies = [
  "serde",
  "serde_json",
@@ -350,7 +350,7 @@ dependencies = [
 
 [[package]]
 name = "serverbench-survey"
-version = "0.1.2"
+version = "0.1.3"
 dependencies = [
  "serde",
  "serde_json",
@@ -364,9 +364,10 @@ dependencies = [
 
 [[package]]
 name = "serverbench-system"
-version = "0.1.2"
+version = "0.1.3"
 dependencies = [
  "libc",
+ "serde_json",
  "serverbench-core",
 ]
 

@@ -7,3 +7,6 @@ license.workspace = true
 [dependencies]
 serverbench-core = { path = "../serverbench-core" }
 libc.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true

@@ -28,6 +28,12 @@ enum Command {
     Info {
         #[arg(long)]
         json: bool,
+        /// V2 preview inspects the future allocation policy; it does not run a benchmark.
+        #[arg(long, value_enum, default_value = "v1")]
+        profile: InfoProfile,
+        /// Verify each planned CPU on a disposable thread (v2-preview only).
+        #[arg(long)]
+        probe_affinity: bool,
     },
     /// Run CPU benchmarks; full mode is the default (~8m15s).
     Benchmark {
@@ -78,6 +84,11 @@ enum Command {
 #[derive(Clone, Copy, ValueEnum)]
 enum Uncertainty {
     IndependentRuns,
+}
+#[derive(Clone, Copy, PartialEq, Eq, ValueEnum)]
+enum InfoProfile {
+    V1,
+    V2Preview,
 }
 #[derive(Args, Default)]
 struct BenchmarkArgs {
@@ -160,7 +171,39 @@ fn execute(cli: Cli) -> Result<()> {
         continue_on_error: false,
     });
     match command {
-        Command::Info { json } => {
+        Command::Info {
+            json,
+            profile: InfoProfile::V2Preview,
+            probe_affinity,
+        } => {
+            let plan = serverbench_system::allocation::current()?;
+            if probe_affinity {
+                for cpu in &plan.selected_cpu_ids {
+                    serverbench_system::allocation::probe_pin(*cpu)?;
+                }
+            }
+            if !quiet {
+                if json {
+                    println!("{}", serde_json::to_string_pretty(&plan)?);
+                } else {
+                    print!("{}", serverbench_report::allocation::console(&plan));
+                    if probe_affinity {
+                        println!("Affinity probe passed for every selected CPU.");
+                    }
+                }
+            }
+        }
+        Command::Info {
+            json,
+            profile: InfoProfile::V1,
+            probe_affinity,
+        } => {
+            if probe_affinity {
+                return Err(Error::new(
+                    2,
+                    "--probe-affinity requires --profile v2-preview",
+                ));
+            }
             let system = serverbench_system::current()?;
             if !quiet {
                 if json {

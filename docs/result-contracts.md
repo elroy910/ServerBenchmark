@@ -2,6 +2,8 @@
 
 PR 0 adds read-only benchmark contracts and regression protection. PR 1 adds [repeat series](repeated-runs.md) and conditional analysis in application 0.1.2. A single `benchmark` still executes CPU v1 and writes its original schema 1 JSON. V2 execution/calibration, scaling/latency studies and HTML export remain planned.
 
+PR 2 adds an independent [allocation planning diagnostic](allocation-preview.md) in unreleased application 0.1.3. Its `allocation-plan-v1` JSON is `info` output, not a stored benchmark/series document and not an input to scoring or comparison. Existing stored schemas, preview identities and historical v1 cohort keys remain unchanged.
+
 The [design appendix](plans/result-formats.md) describes later extensions. This document describes the implemented subset. The Rust models and reader are authoritative for semantic validation; the [preview JSON Schema](../schemas/benchmark-preview-v2.schema.json) describes its structural representation.
 
 ## Reading and dispatch

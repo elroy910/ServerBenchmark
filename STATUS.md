@@ -7,7 +7,7 @@
 - **Published release:** [v0.1.2](https://github.com/elroy910/ServerBenchmark/releases/tag/v0.1.2), released 29 October 2026 with all 13 assets; [Latest release](https://github.com/elroy910/ServerBenchmark/releases/latest).
 - **Released source:** [`ba58e37`](https://github.com/elroy910/ServerBenchmark/commit/ba58e3753553f57b94e360c204a3f6f4ff800aa8) on `main`.
 - **Merged into main:** PR 2 — allocation/topology discovery and CPU selection, merge [`e1ecd0d`](https://github.com/elroy910/ServerBenchmark/commit/e1ecd0d57fc01b6a44198d209d800030bda18fef), implementation [`b418a18`](https://github.com/elroy910/ServerBenchmark/commit/b418a18).
-- **Merged into main:** PR 3 — opt-in executing v2 preview, implementation [`a75ef35`](https://github.com/elroy910/ServerBenchmark/commit/a75ef35), tested branch tip `862ca24`. Main application source is **0.1.4, unreleased**. Native x86_64 and ARM64 functional CI passed and was verified before merging; no calibrated score or published binary is implied.
+- **Merged into main:** PR 3 — opt-in executing v2 preview, merge [`44f8902`](https://github.com/elroy910/ServerBenchmark/commit/44f8902452769f23cb73d006d7a165e777bc7638), implementation [`a75ef35`](https://github.com/elroy910/ServerBenchmark/commit/a75ef35), tested branch tip `862ca24`. Main application source is **0.1.4, unreleased**. Native x86_64 and ARM64 functional CI passed and was verified before merging; no calibrated score or published binary is implied.
 - **Released milestones:** PR 0 and PR 1. These are roadmap milestone names; GitHub pull-request numbers may differ.
 - **Next numbered milestone:** PR 4 — scaling study. Controlled observer-cost, quota and multi-machine calibration remain separate lab work.
 - **Separate pending request:** compact progress by default, detailed live statistics with `--verbose`.
@@ -23,7 +23,7 @@
 | PR 1 | Fresh-process repeats, result bundles, cohorts and optional conditional intervals | Yes | Yes | v0.1.2 |
 | CLI follow-up | Compact progress; `--verbose` selects detailed live stats | No — planned | No | — |
 | PR 2 | Allocation/topology discovery, physical-first CPU selection, explicit limit availability | Yes | Yes — e1ecd0d | — |
-| PR 3 | Separate v2 engine and authoritative worker/window accounting | Yes — native x86_64/ARM64 CI verified | Yes | — |
+| PR 3 | Separate v2 engine and authoritative worker/window accounting | Yes — native x86_64/ARM64 CI verified | Yes — 44f8902 | — |
 | PR 4 | Scaling study | No — planned | No | — |
 | PR 5 | Scoped contention telemetry and evidence | No — planned | No | — |
 | PR 6 | Degradation analysis, comparison model and offline HTML reports | No — planned | No | — |

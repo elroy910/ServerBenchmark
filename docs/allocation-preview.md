@@ -1,6 +1,6 @@
 # Allocation preview (PR 2)
 
-Implemented on the PR-2 feature branch for **application 0.1.3 (unreleased)**.
+Merged into main on 3 December 2026 for **application 0.1.3 (unreleased)**.
 The public 0.1.2 executable does not have these options. This is a read-only
 execution plan for the future v2 runner. It performs no timed benchmark and
 produces no CPU Index. The default v1 benchmark, worker policy, result JSON,
@@ -8,7 +8,7 @@ reference and score arithmetic remain unchanged.
 
 ## Inspect a server
 
-Build the feature branch on Linux or WSL with the pinned Rust toolchain:
+Build main on Linux or WSL with the pinned Rust toolchain:
 
 ```bash
 cargo build --release --locked -p serverbench-cli

@@ -2,7 +2,9 @@
 
 For the current delivery/release snapshot and where to resume, read [Project status](../../STATUS.md). This document supplies the detailed tasks and acceptance criteria.
 
-**Sequenced delivery plan.** Based on app 0.1.1 at `2b78150c50762ed32edda40e693af8749196e539`. PRs 0 and 1 are released; see [implemented contracts](../result-contracts.md) and [repeat runs](../repeated-runs.md). PR 2 is implemented locally for unreleased app 0.1.3; see [allocation preview](../allocation-preview.md). PRs 3–9 and the compact-progress follow-up remain planned. Future CLI options below must be introduced in their own PRs.
+**Sequenced delivery plan.** Based on app 0.1.1 at `2b78150c50762ed32edda40e693af8749196e539`. PRs 0 and 1 are released; see [implemented contracts](../result-contracts.md) and [repeat runs](../repeated-runs.md). PR 2 is merged into main for unreleased app 0.1.3; see [allocation preview](../allocation-preview.md). PR 3 is implemented on its separate feature branch, awaiting integration. PRs 4–9 and compact progress remain planned. Future CLI options below must be introduced in their own milestones.
+
+**Integration update, 3 December 2026:** PR 2 is merged into main as `e1ecd0d`, still unreleased. PR 3 is implemented on the separate [`codex/pr3-v2-engine`](https://github.com/elroy910/ServerBenchmark/tree/codex/pr3-v2-engine) branch; its tasks below describe the milestone scope and are not an assertion that it remains unimplemented everywhere. Main has no executing v2 engine yet. See [STATUS.md](../../STATUS.md) for merge/release state.
 
 ## Delivery rules
 

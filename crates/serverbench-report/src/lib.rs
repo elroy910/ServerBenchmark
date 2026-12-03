@@ -9,6 +9,8 @@ pub use documents::{
 pub use progress::{live_line, ProgressOutput, ProgressReporter};
 pub use repeat::{require_series, series_console};
 pub mod allocation;
+mod preview;
+pub use preview::console as preview_console;
 use serverbench_core::{BenchmarkResult, Result, SystemInfo};
 use sha2::{Digest, Sha256};
 use std::{

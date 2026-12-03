@@ -37,6 +37,9 @@ enum Command {
     },
     /// Run CPU benchmarks; full mode is the default (~8m15s).
     Benchmark {
+        /// V2 preview is opt-in, unscored and uses the pinned generic release build.
+        #[arg(long, value_enum, default_value = "v1")]
+        profile: InfoProfile,
         #[command(flatten)]
         options: BenchmarkArgs,
         #[arg(short, long)]
@@ -164,6 +167,7 @@ fn execute(cli: Cli) -> Result<()> {
     let verbose = cli.verbose;
     let mut reporter = ProgressOutput::new(!quiet, !cli.no_progress);
     let command = cli.command.unwrap_or(Command::Benchmark {
+        profile: InfoProfile::V1,
         options: BenchmarkArgs::default(),
         output: None,
         repeat: 1,
@@ -214,6 +218,7 @@ fn execute(cli: Cli) -> Result<()> {
             }
         }
         Command::Benchmark {
+            profile,
             options,
             output,
             repeat,
@@ -232,6 +237,44 @@ fn execute(cli: Cli) -> Result<()> {
                     2,
                     "output file already exists; choose a new path",
                 ));
+            }
+            if profile == InfoProfile::V2Preview {
+                if repeat != 1 || repeat_pause.is_some() || continue_on_error {
+                    return Err(Error::new(2,"preview repeats are not supported by the historical v1 series contract; run separate preview files"));
+                }
+                let (cancel, _signals) = serverbench_runner::process::signal_cancellation()?;
+                let result = serverbench_runner::preview::run(
+                    &options.run_options(),
+                    &output,
+                    &cancel,
+                    |event| reporter.try_handle(event),
+                )?;
+                reporter.finish();
+                if !quiet {
+                    print!("{}", serverbench_report::preview_console(&result));
+                    println!("\nPreview JSON: {}", output.display());
+                }
+                if result.status != serverbench_core::documents::Validity::Valid {
+                    return Err(Error::new(
+                        if result
+                            .reason_codes
+                            .contains(&serverbench_core::documents::ReasonCode::Interrupted)
+                        {
+                            130
+                        } else if result.reason_codes.contains(
+                            &serverbench_core::documents::ReasonCode::InsufficientResources,
+                        ) {
+                            5
+                        } else {
+                            4
+                        },
+                        format!(
+                            "preview incomplete or invalid; partial data saved to {}",
+                            output.display()
+                        ),
+                    ));
+                }
+                return Ok(());
             }
             if repeat > 1 {
                 use serverbench_core::series::RunSpec;

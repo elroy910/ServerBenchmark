@@ -47,4 +47,16 @@ for field,value in [("scores",{}),("score_status","available"),("protocol_id","f
     invalid=copy.deepcopy(series_fixture);invalid[field]=value
     if series_validator.is_valid(invalid):
         raise AssertionError(f"accepted invalid repeat field: {field}")
-print("Preview/repeat JSON Schemas, fixtures, score/type constraints and randomized u64 bounds passed.")
+engine_schema=json.loads((ROOT / "schemas/benchmark-engine-v2.schema.json").read_text())
+Draft202012Validator.check_schema(engine_schema)
+engine_validator=Draft202012Validator(engine_schema)
+engine_fixture=json.loads((ROOT / "tests/fixtures/results/preview-engine-v2-incomplete.json").read_text())
+engine_validator.validate(engine_fixture)
+if validator.is_valid(engine_fixture) or engine_validator.is_valid(fixture):
+    raise AssertionError("historical and executing preview schemas must stay separate")
+for field,value in [("scores",{}),("protocol_id","cpu-v2-preview/core-v1")]:
+    invalid=copy.deepcopy(engine_fixture);invalid[field]=value
+    if engine_validator.is_valid(invalid):raise AssertionError(f"accepted invalid engine field: {field}")
+invalid=copy.deepcopy(engine_fixture);del invalid['payload']['phases'][0]['execution']
+if engine_validator.is_valid(invalid):raise AssertionError("accepted missing engine evidence")
+print("Historical/engine preview and repeat schemas, fixtures, constraints and randomized u64 bounds passed.")

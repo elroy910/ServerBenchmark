@@ -21,21 +21,23 @@ If `origin` already exists, inspect `git remote -v`; update it with `git remote 
 
 `.gitignore` excludes downloaded toolchains, build artifacts, local results, root `vps-*.json` copies and `.env` files. Review staged files before publishing; benchmark results are not project source.
 
-## Publish version 0.1.3 (currently unreleased)
+## Publish the next source version (0.1.4, currently unreleased)
+
+Verify the native preview smoke jobs on both x86_64 and ARM64 before wider preview use. The release workflow includes these jobs as gates. Confirm STATUS.md's source, merge and validation state before creating a tag; the commands below are release instructions, not evidence that 0.1.4 has been published.
 
 Commit all intended release changes before creating the tag:
 
 ```powershell
-git tag -a v0.1.3 -m "ServerBench 0.1.3"
-git push origin v0.1.3
+git tag -a v0.1.4 -m "ServerBench 0.1.4"
+git push origin v0.1.4
 ```
 
 The tag must match `[workspace.package].version` in `Cargo.toml`. Tag pushes trigger the Release workflow, which:
 
 1. Checks the tag against the application version.
-2. Runs formatting, Clippy, tests and a real quick benchmark.
+2. Runs formatting, Clippy, tests, a real v1 quick benchmark and native x86_64/ARM64 preview completion/cancellation smokes.
 3. Builds GNU and static musl binaries for x86_64 and ARM64.
-4. Downloads all build artifacts and verifies every asset checksum.
+4. Downloads only `release-*` build artifacts and verifies every asset checksum. Preview smoke JSON stays in separate CI artifacts.
 5. Creates a draft release, uploads the complete asset set and publishes it as Latest.
 
 Open [Actions](https://github.com/elroy910/ServerBenchmark/actions) to follow the run. The `wget` URLs work **after the release has finished publishing**, not immediately after the source push. Uploading only a GitHub source archive does not supply compiled executables.
@@ -77,7 +79,7 @@ Published release assets are never replaced by the script. A failed upload can b
 ## Local release checks
 
 ```bash
-bash scripts/check-release-version.sh v0.1.3
+bash scripts/check-release-version.sh v0.1.4
 bash -n scripts/package.sh scripts/prepare-release.sh scripts/publish-release.sh
 bash scripts/package.sh x86_64-unknown-linux-musl
 bash scripts/package.sh aarch64-unknown-linux-musl

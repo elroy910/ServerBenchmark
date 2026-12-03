@@ -2,9 +2,7 @@
 
 For the current delivery/release snapshot and where to resume, read [Project status](../../STATUS.md). This document supplies the detailed tasks and acceptance criteria.
 
-**Sequenced delivery plan.** Based on app 0.1.1 at `2b78150c50762ed32edda40e693af8749196e539`. PRs 0 and 1 are released; see [implemented contracts](../result-contracts.md) and [repeat runs](../repeated-runs.md). PR 2 is merged into main for unreleased app 0.1.3; see [allocation preview](../allocation-preview.md). PR 3 is implemented on its separate feature branch, awaiting integration. PRs 4–9 and compact progress remain planned. Future CLI options below must be introduced in their own milestones.
-
-**Integration update, 3 December 2026:** PR 2 is merged into main as `e1ecd0d`, still unreleased. PR 3 is implemented on the separate [`codex/pr3-v2-engine`](https://github.com/elroy910/ServerBenchmark/tree/codex/pr3-v2-engine) branch; its tasks below describe the milestone scope and are not an assertion that it remains unimplemented everywhere. Main has no executing v2 engine yet. See [STATUS.md](../../STATUS.md) for merge/release state.
+**Sequenced delivery plan.** Based on app 0.1.1 at `2b78150c50762ed32edda40e693af8749196e539`. PRs 0 and 1 are released; see [implemented contracts](../result-contracts.md) and [repeat runs](../repeated-runs.md). PRs 2 and 3 are merged into main for unreleased app 0.1.4; see [allocation preview](../allocation-preview.md) and [execution preview](../v2-preview.md). Native x86_64/ARM64 functional CI evidence is verified in STATUS.md. PRs 4–9 and compact progress remain planned. Future CLI options below must be introduced in their own PRs.
 
 ## Delivery rules
 
@@ -87,7 +85,7 @@ Tasks:
 
 ## PR 2 — Allocation/topology discovery and CPU selection
 
-**Implemented locally for app 0.1.3 (unreleased):** separate core allocation models; controller-specific, scoped read-only cgroup discovery; exact rational limits/worker ceilings; reciprocal topology validation and physical-first placement with ascending fallback; cache/capacity context; versioned allocation signatures/change detection; and `info --profile v2-preview [--json] [--probe-affinity]`. The signature API is ready for future preview repeats and phase checks; historical v1 cohort identity is unchanged. The v1 engine/JSON/scorer and existing preview result schema remain unchanged. There is still no executing v2 engine or v2 CPU Index. See the [usage and validation guide](../allocation-preview.md).
+**Merged into main; initially app 0.1.3 source, now included in unreleased 0.1.4:** separate core allocation models; controller-specific scoped discovery; exact quota ceilings; reciprocal topology validation and physical-first placement; cache/capacity context; allocation signatures; and `info --profile v2-preview [--json] [--probe-affinity]`. Historical v1 cohort identity and the v1 engine/JSON/scorer are unchanged. PR 3 now uses these APIs in a separate executing preview; neither milestone introduces a v2 CPU Index. See the [usage guide](../allocation-preview.md).
 
 **Depends on:** PR0. **Goal:** a testable v2 execution plan, without yet changing the legacy runner.
 
@@ -108,6 +106,8 @@ Tasks:
 **Validation:** T09–T11; controlled quota experiment reserved for the lab track.
 
 ## PR 3 — Isolated v2 engine and authoritative worker accounting
+
+**Merged into main for app 0.1.4 (unreleased):** isolated engine, pinned/private preparation and shared start, authoritative worker windows/tails, actual elapsed/CPU times, bounded fallible buffers/resource rejection, incremental persistence, cancellation/checksum/panic handling, allocation invalidation, collector/timer evidence and opt-in CLI dispatch. `core-v2`/algorithm 2 remains distinct from historical `core-v1` and v1. Native x86_64/ARM64 worker and completion/cancellation CI steps passed and were verified on 3 December. No calibration or normalized scores are claimed. See [execution preview](../v2-preview.md) and STATUS.md for observed validation evidence.
 
 **Depends on:** PR0, PR2. **Goal:** correct throughput history despite observer delays.
 
@@ -238,7 +238,7 @@ Tasks:
 
 ## Acceptance matrix
 
-T01–T04 are covered by PR 0's regression suite. PR 1 adds automated T05–T08 lifecycle/statistics/cohort coverage and a local release smoke check. PR 2 adds synthetic T09–T10 and runtime thread-placement T11 coverage. T12–T30 remain future tests/experiments. Controlled quota/native heterogeneous and ARM hardware checks remain external lab work; local functional checks are not calibration evidence.
+T01–T04 are covered by PR 0's regression suite. PR 1 adds T05–T08 lifecycle/statistics/cohort coverage. PR 2 adds synthetic T09–T10 and runtime T11 placement coverage. PR 3 adds automated T12–T15 accounting, delayed-observer, failure/cancellation and resource-plan checks; native x86_64/ARM64 smoke success is verified. T16–T30 and controlled quota/heterogeneous hardware checks remain external/future work. Functional checks are not calibration evidence.
 
 | ID | Test or experiment | Expected evidence |
 |---|---|---|

@@ -1,6 +1,15 @@
 # Changelog
 
-## 0.1.3 — Unreleased
+## 0.1.4 — Unreleased
+
+- Add PR-3 opt-in `benchmark --profile v2-preview` with a separate `core-v2` protocol, prepared workloads and null/uncalibrated scores.
+- Pin/verify workers before private preparation; keep authoritative completion windows, explicit tails, elapsed totals and thread CPU times separate from telemetry and display updates.
+- Bound phase durations and memory plans; save incremental results, retain verified partial work on cancellation/checksum failure and invalidate changed allocations.
+- Record scoped resource intervals, clock/collector costs and display drops; enforce the pinned generic release build and retain historical preview/v1 readers.
+- Retain raw worker CPU-time deltas with explicit availability and wall-interval anomaly states.
+- Add native x86_64/ARM64 CI smoke jobs. Native ARM64 execution evidence and empirical calibration remain pending until verified.
+
+## 0.1.3 — PR-2 source milestone (not published)
 
 - Add PR-2 read-only allocation planning with `info --profile v2-preview`, JSON and an optional disposable-thread affinity probe.
 - Separate visible CPU masks, exact scoped CPU quotas, capacity and planned workers; distinguish unavailable/unreadable/malformed limits from confirmed visible unlimited limits.

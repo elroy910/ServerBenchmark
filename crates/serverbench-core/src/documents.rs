@@ -267,7 +267,10 @@ pub fn decode_document(bytes: &[u8]) -> Result<DecodeOutcome> {
     {
         return unsupported(ReasonCode::UnsupportedContract);
     }
-    if header.protocol_id.as_deref() != Some(v2::CORE_PROTOCOL) {
+    if !matches!(
+        header.protocol_id.as_deref(),
+        Some(v2::CORE_PROTOCOL | v2::ENGINE_PROTOCOL)
+    ) {
         return unsupported(ReasonCode::UnsupportedProtocol);
     }
     if header.score_model_id.is_some() {

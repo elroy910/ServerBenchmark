@@ -2,9 +2,12 @@
 
 Merged into main on 3 December 2026 for **application 0.1.3 (unreleased)**.
 The public 0.1.2 executable does not have these options. This is a read-only
-execution plan for the future v2 runner. It performs no timed benchmark and
+execution plan consumed by the v2 runner. The inspector performs no timed benchmark and
 produces no CPU Index. The default v1 benchmark, worker policy, result JSON,
 reference and score arithmetic remain unchanged.
+
+PR 3 now provides the separate [v2 execution preview](v2-preview.md) in 0.1.4
+source. The allocation inspector itself remains a read-only plan.
 
 ## Inspect a server
 
@@ -25,8 +28,9 @@ threads are not timed benchmark workers. No root privileges or runtime tools
 are needed. `--quiet` suppresses routine output, including JSON, as with v1 info.
 
 `info` and `info --profile v1 --json` retain the existing system report/format.
-`--profile` is currently an **info-only** option. `benchmark --profile v2-preview`
-is rejected until PR 3 supplies the isolated engine.
+On the historical PR-2 branch, `--profile` is an **info-only** option. Main now adds
+`benchmark --profile v2-preview` with its own execution identity; see that guide
+for release-build requirements and validation limits.
 
 ## What the plan means
 
@@ -109,9 +113,9 @@ capacity, placement and ownership policy. Labels, warnings, caches, changing
 load, frequency, temperature and memory consumption do not enter the identity.
 `execution_signature()` bridges to PR 0's existing preview allocation contract.
 
-These APIs are groundwork. PR 3 must take before/after snapshots, create and
-verify workers, allocate private state after pinning, and invalidate changed
-phases. PR 1's historical v1 cohort identity and comparison behavior remain
+PR 3 uses these APIs to take before/after snapshots, create and verify workers,
+allocate private state after pinning, and invalidate changed phases. PR 1's
+historical v1 cohort identity and comparison behavior remain
 unchanged. The plan JSON is an `info` diagnostic, not a schema 2 benchmark or
 repeat document; it cannot be passed to `compare` as benchmark evidence.
 
